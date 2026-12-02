@@ -9,7 +9,9 @@
 #   make check     byte-compile the GUI and the core
 #   make test      run the Python tests
 #   make lint      ruff check
+#   make build     build the package for the current OS (alias for dist)
 #   make dist      build the package for the current OS (packaging/)
+#   make clean     remove build and packaging artifacts
 #   make samples   regenerate examples/*.csv from the built-in samples
 #   make help      list these targets
 #
@@ -58,7 +60,7 @@ endif
 # that run after it, and PYTHON from the environment or the command line wins.
 PYTHON ?= $(or $(wildcard $(VENV_PYTHON)),$(SYS_PYTHON))
 
-.PHONY: gui deps venv check test lint dist samples help
+.PHONY: gui deps venv check test lint build dist clean samples help
 
 gui: check
 	"$(PYTHON)" factory_data_gui.py
@@ -84,6 +86,11 @@ lint:
 # they read from gui/window.py names the bundle and the artifact.
 dist: check
 	PYTHON="$(PYTHON)" $(DIST_CMD)
+
+build: dist
+
+clean:
+	rm -rf build dist
 
 samples:
 	"$(PYTHON)" -c "from core.generators import GENERATORS; \
