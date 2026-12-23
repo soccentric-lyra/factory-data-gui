@@ -25,7 +25,7 @@
 #
 # Code lives in core/ (file format, CSV loaders, no Qt) and gui/ (window.py,
 # pages.py, widgets.py, icons.py; soc_theme.py, soc_native.py and soc_brand.py
-# are the shared SoCcentric look).
+# are the shared SOCCENTRIC look).
 #
 
 from __future__ import annotations

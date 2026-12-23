@@ -78,7 +78,7 @@ _GLYPHS = {
 
 
 def _merge_brand() -> None:
-    """The shared SoCcentric glyphs replace this app's older drawings."""
+    """The shared SOCCENTRIC glyphs replace this app's older drawings."""
     from . import soc_brand
     _GLYPHS.update(soc_brand.GLYPHS)
 
