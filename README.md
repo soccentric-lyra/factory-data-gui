@@ -1,32 +1,21 @@
-# Factory Data — retired
+# factory-data-gui
 
-This application has been merged into the **factory station**:
+## Overview
 
-> <https://github.com/soccentric-stm32/factory-station>
+A retired PySide6 desktop application that generated `.sys`, `.cal` and `.diag` factory data files from CSV. Its features were merged into the factory station and this source is kept for history only.
 
-The station now owns the whole flow: detect, load BOOT and the factory
-firmware, generate the `.sys`, `.cal` and `.diag` files from CSV, write them
-to the board, validate, and track everything in the artifacts repository.
-The Qt-free core (`paths`, `fileformat`, `generators`, `rules`, `units`,
-`batch`, `workspace`, `service`, `capi`) and the command line moved there.
+## How it fits
 
-The CLI keeps the same commands and exit codes:
+![How factory-data-gui fits in](docs/diagrams/system.drawio.svg)
 
-```bash
-hwval-factory-data check sys  csv/sys.csv
-hwval-factory-data generate cal csv/cal.csv --out out
-hwval-factory-data verify out
-hwval-factory-data inspect out/SC0001.sys
-```
+Its successor is `factory-station`; open changes there. No current code connection to other repositories was confirmed, so it is unconnected in the diagram.
 
-The source in this repository is kept for history only; do not add new
-features here.  Open changes against `factory-station` instead.
+## Getting started
+
+See [Getting started](docs/getting-started.md).
+
+More detail: [Overview](docs/overview.md).
 
 ## License
 
-Dual licensed.
-
-- **AGPL-3.0-only:** free for personal use, education, research and prototyping. You can also ship it if you publish your source as the [AGPL](LICENSE) requires.
-- **Production license:** for products that keep their source closed, contact info@soccentric.com.
-
-Third-party code in this repository keeps its own license.
+Dual licensed: AGPL-3.0-only (see [LICENSE](LICENSE)), or a production license for closed-source products (contact info@soccentric.com). Third-party code keeps its own license.
