@@ -60,7 +60,7 @@ endif
 # that run after it, and PYTHON from the environment or the command line wins.
 PYTHON ?= $(or $(wildcard $(VENV_PYTHON)),$(SYS_PYTHON))
 
-.PHONY: gui deps venv check test lint build dist clean samples help
+.PHONY: all rebuild gui deps venv check test lint build dist clean samples help
 
 gui: check
 	"$(PYTHON)" factory_data_gui.py
@@ -89,6 +89,11 @@ dist: check
 
 build: dist
 
+all: build
+
+rebuild: clean
+	@"$(MAKE)" --no-print-directory build
+
 clean:
 	rm -rf build dist
 
@@ -102,11 +107,10 @@ samples:
 help:
 	@sed -n "/^#   make/p" Makefile | sed "s/^#//"
 
-# Host prerequisites. Never uses sudo: Docker must already be installed and
-# the current user must be in the docker group. Everything else (buildx,
-# emulation, toolchains) is fetched through Docker into $$HOME.
+# Host prerequisites. Docker is installed if missing; buildx and toolchains
+# are fetched through Docker into $$HOME.
 .PHONY: setup docker-install
-setup: docker-install ## Prepare host: Docker access, buildx, emulation (no sudo)
+setup: docker-install ## Prepare host: Docker (installed if missing), buildx, emulation
 	@docker buildx version >/dev/null 2>&1 || { \
 		echo "Installing docker buildx plugin into $$HOME/.docker/cli-plugins..."; \
 		mkdir -p "$$HOME/.docker/cli-plugins" && \
@@ -115,14 +119,15 @@ setup: docker-install ## Prepare host: Docker access, buildx, emulation (no sudo
 		docker rm "$$c" >/dev/null; }
 	@echo "Host is ready."
 
-docker-install: ## Verify Docker is installed and usable without sudo
-	@command -v docker >/dev/null 2>&1 || { echo "ERROR: Docker is not installed. Ask an admin to install it and add $$(id -un) to the docker group."; exit 1; }
-	@docker info >/dev/null 2>&1 || { echo "ERROR: cannot reach the Docker daemon as $$(id -un). Add this user to the docker group."; exit 1; }
+docker-install: ## Install Docker if missing, add the user to docker group, verify access
+	@bash scripts/docker-install.sh
 
 # Containerised build/test/lint (no host Python packages, no sudo).
-.PHONY: ci-image docker-build docker-test docker-lint
-ci-image: docker-install ## Build the CI container (docker/ci.Dockerfile)
+.PHONY: ci-image docker-image docker-build docker-test docker-lint
+ci-image: docker-install ## Build the CI container if missing (docker/ci.Dockerfile)
 	@docker image inspect factory-data-gui-ci >/dev/null 2>&1 || docker build -t factory-data-gui-ci -f docker/ci.Dockerfile docker
+
+docker-image: ci-image ## Alias: build the CI Docker image only if missing
 
 docker-build: ci-image ## Run make build inside the CI container
 	docker run --rm -u $$(id -u):$$(id -g) -e HOME=/tmp -e QT_QPA_PLATFORM=offscreen -v $(CURDIR):$(CURDIR) -w $(CURDIR) factory-data-gui-ci make build
