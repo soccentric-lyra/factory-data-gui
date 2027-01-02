@@ -142,3 +142,13 @@ docker-lint: ci-image ## Run make lint inside the CI container
 .PHONY: ci
 ci: ## Run the Basecamp pipeline stages locally (setup, build, test, lint)
 	@./bootstrap.sh
+
+# Release targets (moved here from the old .gitlab-ci.yml so .basecamp.yml is the single CI definition).
+.PHONY: package release
+package: build
+	@mkdir -p dist
+	files="factory_data_gui.py factory_data_cli.py core gui requirements.txt README.md LICENSE"; if [ -n "$$(ls -A dist 2>/dev/null)" ]; then files="$$files dist"; fi; python3 ci/package.py --name factory-data-gui --version "$$(ci/version.sh)" $$files
+
+release: package
+	@[ -n "$$GITHUB_RELEASE_TOKEN" ] || { echo "release: GITHUB_RELEASE_TOKEN is not set"; exit 1; }
+	GITHUB_TOKEN="$$GITHUB_RELEASE_TOKEN" python3 ci/github_release.py --tag "$$(git describe --tags --abbrev=0 2>/dev/null || echo v$$(ci/version.sh))" --version "$$(ci/version.sh)" dist/*
